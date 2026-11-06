@@ -31,7 +31,16 @@ yarn-error.*
 *.pem
 
 # local env files
+.env
 .env*.local
+!.env.example
+
+# Firebase nativo (baixado do console; não versionar)
+google-services.json
+GoogleService-Info.plist
+
+# tests
+coverage/
 
 # typescript
 *.tsbuildinfo
