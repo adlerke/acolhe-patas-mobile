@@ -1,11 +1,14 @@
 import {
   applySightingToOccurrence,
   boundingBox,
+  ADOPTION_UNAVAILABLE_MESSAGE,
   DEFAULT_MATCH_OPTIONS,
   fail,
   ok,
   type AbuseReport,
   type AbuseReportRepository,
+  type AdoptionProfile,
+  type AdoptionRepository,
   type CampaignRepository,
   type MatchCandidateQuery,
   type MediaOwner,
@@ -24,6 +27,7 @@ import {
 } from '@/domain';
 
 import {
+  adoptionFrom,
   campaignFrom,
   occurrenceFrom,
   occurrenceToWrite,
@@ -305,6 +309,40 @@ export class FirebaseCampaignRepository implements CampaignRepository {
       return fromFirebaseError(cause, 'Não foi possível abrir esta campanha.');
     }
   }
+}
+
+export class FirebaseAdoptionRepository implements AdoptionRepository {
+  async listAvailable(cityId: string): Promise<Result<AdoptionProfile[]>> {
+    try {
+      const rows = await queryWhereAll('adoptions', [
+        { field: 'cityId', value: cityId },
+        { field: 'status', value: 'available' },
+      ]);
+      const items = rows
+        .map((row) => adoptionFrom(row.id, row.data))
+        .filter((item): item is AdoptionProfile => item !== null)
+        .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+      return ok(items);
+    } catch (cause) {
+      return fromFirebaseError(cause, 'Não foi possível carregar os animais para adoção.');
+    }
+  }
+
+  async getById(id: string): Promise<Result<AdoptionProfile>> {
+    try {
+      const row = await readDocument('adoptions', id);
+      const profile = row ? adoptionFrom(row.id, row.data) : null;
+      return profile ? ok(profile) : fail('not_found', ADOPTION_UNAVAILABLE_MESSAGE);
+    } catch (cause) {
+      if (isPermissionDenied(cause)) return fail('not_found', ADOPTION_UNAVAILABLE_MESSAGE);
+      return fromFirebaseError(cause, 'Não foi possível abrir este perfil.');
+    }
+  }
+}
+
+function isPermissionDenied(error: unknown): boolean {
+  const code = typeof error === 'object' && error !== null && 'code' in error ? String((error as { code: unknown }).code) : '';
+  return code.includes('permission-denied');
 }
 
 export class FirebaseAbuseReportRepository implements AbuseReportRepository {

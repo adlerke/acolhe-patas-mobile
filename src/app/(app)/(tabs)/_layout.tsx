@@ -71,10 +71,10 @@ export default function TabsLayout() {
           }}
         />
         <Tabs.Screen
-          name="occurrences"
+          name="adoption"
           options={{
-            title: "Ocorrências",
-            tabBarIcon: tabIcon("folder-open", "folder-open-outline"),
+            title: "Adoção",
+            tabBarIcon: tabIcon("heart", "heart-outline"),
           }}
         />
         <Tabs.Screen

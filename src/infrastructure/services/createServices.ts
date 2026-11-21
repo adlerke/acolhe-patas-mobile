@@ -1,5 +1,6 @@
 import { MockDatabase } from '@/data/mock/mockDatabase';
 import { MockAbuseReportRepository } from '@/data/mock/mockAbuseReportRepository';
+import { MockAdoptionRepository } from '@/data/mock/mockAdoptionRepository';
 import { MockCampaignRepository } from '@/data/mock/mockCampaignRepository';
 import { MockOrganizationDirectory } from '@/data/mock/mockOrganizationRepository';
 import {
@@ -16,6 +17,7 @@ import {
   ok,
   systemClock,
   type AbuseReportRepository,
+  type AdoptionRepository,
   type AuthRepository,
   type CampaignRepository,
   type Clock,
@@ -53,6 +55,7 @@ export interface AppServices extends OccurrenceDeps {
   readonly auth: AuthRepository;
   readonly profiles: ProfileRepository;
   readonly campaigns: CampaignRepository;
+  readonly adoptions: AdoptionRepository;
   readonly organizations: OrganizationDirectory;
   readonly abuseReports: AbuseReportRepository;
   readonly recognitions: { listMine(userId: string): Promise<import('@/domain').Result<import('@/domain').Recognition[]>> };
@@ -109,6 +112,7 @@ export function createServices(config: ServicesConfig): AppServices {
     operationalUpdates: new MockOperationalUpdateRepository(db, runtime),
     media: new MockMediaStorage(),
     campaigns: new MockCampaignRepository(runtime),
+    adoptions: new MockAdoptionRepository(runtime),
     organizations: new MockOrganizationDirectory(),
     abuseReports: new MockAbuseReportRepository(db, runtime),
     recognitions: { listMine: async () => ok([]) },

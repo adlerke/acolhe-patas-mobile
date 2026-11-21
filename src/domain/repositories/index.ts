@@ -1,5 +1,6 @@
 import type {
   AbuseReport,
+  AdoptionProfile,
   NewAbuseReportInput,
   Campaign,
   CampaignId,
@@ -110,6 +111,14 @@ export type MediaOwner = { readonly kind: 'occurrence' | 'sighting' | 'abuse_rep
 export interface CampaignRepository {
   listActive(now: Date, cityId: string | null): Promise<Result<Campaign[]>>;
   getById(id: CampaignId, now: Date): Promise<Result<Campaign>>;
+}
+
+/** Animais liberados para adoção. Somente leitura no app; a organização publica pelo painel. */
+export interface AdoptionRepository {
+  /** Perfis disponíveis na cidade, do mais recente para o mais antigo. */
+  listAvailable(cityId: string): Promise<Result<AdoptionProfile[]>>;
+  /** Devolve `not_found` quando o perfil não existe ou não está mais disponível. */
+  getById(id: string): Promise<Result<AdoptionProfile>>;
 }
 
 export interface OrganizationDirectory {

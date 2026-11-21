@@ -19,6 +19,8 @@ export default function AuthenticatedLayout() {
           <Stack.Screen name="occurrence/[id]/sighting" />
           <Stack.Screen name="occurrence/[id]/created" options={{ gestureEnabled: false }} />
           <Stack.Screen name="report-abuse" />
+          <Stack.Screen name="occurrences" />
+          <Stack.Screen name="adoption/[id]" />
           <Stack.Screen name="campaigns" />
           <Stack.Screen name="organizations" />
           <Stack.Screen name="about" />

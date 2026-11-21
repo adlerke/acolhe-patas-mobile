@@ -185,13 +185,6 @@ export function ProfileScreen() {
             description="Animais que você ajudou a resgatar"
             onPress={() => router.push('/achievements')}
           />
-          <Divider />
-          <NavRow
-            icon="information-circle-outline"
-            label="Sobre"
-            description="Termos, privacidade e dados da empresa"
-            onPress={() => router.push('/about')}
-          />
         </Card>
       </View>
 
@@ -222,13 +215,14 @@ export function ProfileScreen() {
       {services.demo ? <DemoSection onReset={() => setConfirmReset(true)} /> : null}
 
       <View style={styles.section}>
-        <SectionHeader title="Sobre esta versão" />
-        <Card tone="muted">
-          <AppText variant="bodySmall" color="textSecondary">
-            Versão de demonstração do aplicativo Acolhe Patas. Não há autenticação real: a sessão identifica você apenas
-            neste aparelho. Os dados ficam salvos localmente e não são compartilhados com outras pessoas ou
-            organizações.
-          </AppText>
+        <SectionHeader title="Sobre o app" />
+        <Card>
+          <NavRow
+            icon="information-circle-outline"
+            label="Sobre o app"
+            description="Versão, termos de uso e privacidade"
+            onPress={() => router.push('/about')}
+          />
         </Card>
       </View>
 

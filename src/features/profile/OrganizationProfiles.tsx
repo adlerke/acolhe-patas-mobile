@@ -1,33 +1,14 @@
 import { Image } from 'expo-image';
-import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { PublicOrganization } from '@/domain';
 import { AppText, Card, Icon, type IconName } from '@/shared/components';
 import { colors, radii, spacing } from '@/shared/theme';
+import { phoneHref, socialHref } from '@/shared/utils/contactLinks';
+import { openExternalUrl as openUrl } from '@/shared/utils/openExternalUrl';
 
 function placeLabel(organization: PublicOrganization): string {
   return [organization.cityName, organization.stateCode].filter(Boolean).join(' — ');
-}
-
-function socialHref(kind: 'instagram' | 'facebook' | 'whatsapp', value: string): string {
-  const trimmed = value.trim();
-  if (/^https?:\/\//i.test(trimmed)) return trimmed;
-  if (kind === 'instagram') return `https://instagram.com/${trimmed.replace(/^@/, '')}`;
-  if (kind === 'facebook') return `https://facebook.com/${trimmed.replace(/^@/, '')}`;
-  const digits = trimmed.replace(/\D/g, '');
-  const withCountry = digits.startsWith('55') ? digits : `55${digits}`;
-  return `https://wa.me/${withCountry}`;
-}
-
-function phoneHref(value: string): string {
-  const trimmed = value.trim();
-  if (trimmed.toLowerCase().startsWith('tel:')) return trimmed;
-  return `tel:${trimmed.replace(/[^\d+]/g, '')}`;
-}
-
-async function openUrl(href: string) {
-  const supported = await Linking.canOpenURL(href);
-  if (supported) await Linking.openURL(href);
 }
 
 function OrgLogo({ organization, size }: { organization: PublicOrganization; size: number }) {

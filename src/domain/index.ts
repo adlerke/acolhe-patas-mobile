@@ -14,4 +14,5 @@ export * from './use-cases/registration';
 export * from './use-cases/sightings';
 export * from './use-cases/queries';
 export * from './use-cases/campaigns';
+export * from './use-cases/adoptions';
 export * from './use-cases/abuseReports';

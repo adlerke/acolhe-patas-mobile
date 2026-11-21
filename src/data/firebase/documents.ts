@@ -3,6 +3,10 @@ import {
   ANIMAL_SIZES,
   AGE_GROUPS,
   COAT_LENGTHS,
+  type AdoptionAgeGroup,
+  type AdoptionProfile,
+  type AdoptionSex,
+  type AdoptionSize,
   type AgeGroup,
   type AnimalColor,
   type AnimalSize,
@@ -229,6 +233,51 @@ export function campaignFrom(id: string, data: Record<string, unknown>, now: Dat
     endsAt,
     banner: cover ? { uri: cover, width: null, height: null } : null,
     active: true,
+  };
+}
+
+const ADOPTION_SEXES: readonly AdoptionSex[] = ['male', 'female', 'unknown'];
+const ADOPTION_AGES: readonly AdoptionAgeGroup[] = ['puppy', 'young', 'adult', 'senior', 'unknown'];
+const ADOPTION_SIZES: readonly AdoptionSize[] = ['small', 'medium', 'large', 'unknown'];
+
+/** Só perfis disponíveis e completos viram cards no app. */
+export function adoptionFrom(id: string, data: Record<string, unknown>): AdoptionProfile | null {
+  if (data.status !== 'available') return null;
+  const name = asString(data.name).trim();
+  const cityId = asString(data.cityId);
+  const photos = Array.isArray(data.photos)
+    ? data.photos.filter((uri): uri is string => typeof uri === 'string' && uri.startsWith('https://'))
+    : [];
+  const whatsapp = asNullableString(data.contactWhatsapp);
+  const instagram = asNullableString(data.contactInstagram);
+  if (!name || !cityId || photos.length === 0 || (!whatsapp && !instagram)) return null;
+  const care = (data.care ?? {}) as Record<string, unknown>;
+  return {
+    id,
+    organizationId: asString(data.organizationId),
+    organizationName: asString(data.organizationName, 'Organização'),
+    organizationLogoUri: asNullableString(data.organizationLogoUri),
+    cityId,
+    cityName: asString(data.cityName),
+    species: oneOf(data.species, SPECIES, 'other'),
+    name,
+    photos: photos.map((uri) => ({ uri, width: null, height: null })),
+    description: asString(data.description),
+    rescuedAt: asString(data.rescuedAt),
+    sex: oneOf(data.sex, ADOPTION_SEXES, 'unknown'),
+    ageGroup: oneOf(data.ageGroup, ADOPTION_AGES, 'unknown'),
+    size: oneOf(data.size, ADOPTION_SIZES, 'unknown'),
+    care: {
+      vaccinated: care.vaccinated === true,
+      neutered: care.neutered === true,
+      dewormed: care.dewormed === true,
+      microchipped: care.microchipped === true,
+    },
+    careNotes: asNullableString(data.careNotes),
+    notes: asNullableString(data.notes),
+    contactWhatsapp: whatsapp,
+    contactInstagram: instagram,
+    publishedAt: asString(data.publishedAt ?? data.updatedAt),
   };
 }
 

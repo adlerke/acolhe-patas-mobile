@@ -37,8 +37,13 @@ export async function uploadImage(
   path: string,
   localUri: string,
 ): Promise<string> {
+  const uid = getAuth().currentUser?.uid;
+  if (!uid) throw new Error("auth/no-current-user");
   const storageRef = ref(getStorage(), path);
-  await putFile(storageRef, localUri, { contentType: "image/jpeg" });
+  await putFile(storageRef, localUri, {
+    contentType: "image/jpeg",
+    customMetadata: { uploaderUid: uid },
+  });
   return getDownloadURL(storageRef);
 }
 

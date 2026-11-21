@@ -5,6 +5,7 @@ import type { AppServices } from '@/infrastructure/services/createServices';
 import { FirebaseAuthRepository, FirebaseProfileRepository } from './authRepositories';
 import {
   FirebaseAbuseReportRepository,
+  FirebaseAdoptionRepository,
   FirebaseCampaignRepository,
   FirebaseMediaStorage,
   FirebaseOccurrenceRepository,
@@ -26,6 +27,7 @@ export function createFirebaseAppServices(deps: { clock: Clock; ids: IdGenerator
     operationalUpdates: new FirebaseOperationalUpdateRepository(),
     media: new FirebaseMediaStorage(),
     campaigns: new FirebaseCampaignRepository(),
+    adoptions: new FirebaseAdoptionRepository(),
     organizations: new FirebaseOrganizationDirectory(),
     abuseReports: new FirebaseAbuseReportRepository(),
     recognitions: new FirebaseRecognitionRepository(),

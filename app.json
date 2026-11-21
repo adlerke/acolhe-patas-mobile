@@ -9,6 +9,7 @@
     "userInterfaceStyle": "light",
     "backgroundColor": "#F8F7F3",
     "ios": {
+      "icon": "./assets/icon-ios.png",
       "supportsTablet": true,
       "bundleIdentifier": "com.arco.acolhe-patas",
       "googleServicesFile": "./GoogleService-Info.plist",

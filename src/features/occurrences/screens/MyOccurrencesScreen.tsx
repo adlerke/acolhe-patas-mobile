@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { listMyOccurrences, type MyOccurrenceItem } from '@/domain';
 import { useCurrentUser } from '@/features/auth/SessionProvider';
 import { useServices } from '@/infrastructure/services/ServicesProvider';
-import { AppText, ChipGroup, EmptyState, ErrorState, LoadingState } from '@/shared/components';
+import { ChipGroup, EmptyState, ErrorState, LoadingState, ScreenHeader } from '@/shared/components';
 import { useAsyncResource } from '@/shared/hooks/useAsyncResource';
 import { useScrollBottomPadding } from '@/shared/hooks/useScrollBottomPadding';
 import { colors, sizes, spacing } from '@/shared/theme';
@@ -41,12 +41,12 @@ export function MyOccurrencesScreen() {
 
   const header = (
     <View style={styles.header}>
-      <AppText variant="screenTitle" accessibilityRole="header">
-        Minhas ocorrências
-      </AppText>
-      <AppText variant="body" color="textSecondary">
-        Registros que você fez e animais que você avistou.
-      </AppText>
+      <ScreenHeader
+        padded={false}
+        showBack={router.canGoBack()}
+        title="Minhas ocorrências"
+        subtitle="Registros que você fez e animais que você avistou."
+      />
       <ChipGroup accessibilityLabel="Filtrar ocorrências" options={FILTERS} value={filter} onChange={setFilter} />
     </View>
   );
@@ -110,6 +110,6 @@ const styles = StyleSheet.create({
     maxWidth: sizes.contentMaxWidth + spacing.xxxl,
     alignSelf: 'center',
   },
-  header: { gap: spacing.sm, paddingTop: spacing.xl, paddingBottom: spacing.sm },
+  header: { gap: spacing.sm, paddingBottom: spacing.sm },
   separator: { height: spacing.sm },
 });

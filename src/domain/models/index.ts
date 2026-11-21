@@ -1,4 +1,5 @@
 export * from './abuseReport';
+export * from './adoption';
 export * from './animal';
 export * from './campaign';
 export * from './location';

@@ -3,14 +3,14 @@ export const LEGAL_DOCUMENT_VERSION = '2026-11-06';
 const AUTH_GAP_MS = 3_000;
 let lastAuthAttempt = 0;
 
+const LEGAL_BASE_URL = (process.env.EXPO_PUBLIC_LEGAL_BASE_URL ?? 'https://acolhepatas.com').replace(/\/$/, '');
+
 export function legalPageUrl(page: 'privacidade' | 'termos'): string {
-  const base = process.env.EXPO_PUBLIC_LEGAL_BASE_URL ?? 'http://localhost:3000';
-  return `${base.replace(/\/$/, '')}/${page}`;
+  return `${LEGAL_BASE_URL}/${page}`;
 }
 
 export function achievementPageUrl(id: string): string {
-  const base = process.env.EXPO_PUBLIC_LEGAL_BASE_URL ?? 'http://localhost:3000';
-  return `${base.replace(/\/$/, '')}/conquista/${id}`;
+  return `${LEGAL_BASE_URL}/conquista/${id}`;
 }
 
 /** Intervalo mínimo entre tentativas de login e cadastro no aparelho. */
