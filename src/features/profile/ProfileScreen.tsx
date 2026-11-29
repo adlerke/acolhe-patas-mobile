@@ -122,9 +122,11 @@ export function ProfileScreen() {
             </AppText>
           </View>
         </View>
-        <View style={styles.badgeRow}>
-          <StatusBadge label="Sessão de demonstração" tone="accent" icon="flask-outline" />
-        </View>
+        {session?.kind === 'demo' ? (
+          <View style={styles.badgeRow}>
+            <StatusBadge label="Sessão de demonstração" tone="accent" icon="flask-outline" />
+          </View>
+        ) : null}
 
         {editing ? (
           <View style={styles.edit}>
@@ -233,7 +235,11 @@ export function ProfileScreen() {
       <ConfirmDialog
         visible={confirmSignOut}
         title="Sair da sessão?"
-        message="Seus registros continuam salvos neste aparelho. Para voltar, entre novamente com o mesmo e-mail."
+        message={
+          services.demo
+            ? 'Seus registros continuam salvos neste aparelho. Para voltar, entre novamente com o mesmo e-mail.'
+            : 'Seus registros continuam salvos na sua conta. Para voltar, entre novamente com o mesmo e-mail.'
+        }
         confirmLabel="Sair"
         destructive
         loading={busy}

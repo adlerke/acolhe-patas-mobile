@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { colors, radii, spacing } from '@/shared/theme';
@@ -23,9 +24,17 @@ export interface EmptyStateProps {
   readonly description?: string;
   readonly actionLabel?: string;
   readonly onAction?: () => void;
+  readonly children?: ReactNode;
 }
 
-export function EmptyState({ icon = 'leaf-outline', title, description, actionLabel, onAction }: EmptyStateProps) {
+export function EmptyState({
+  icon = 'leaf-outline',
+  title,
+  description,
+  actionLabel,
+  onAction,
+  children,
+}: EmptyStateProps) {
   return (
     <View style={styles.container}>
       <View style={styles.iconCircle}>
@@ -42,6 +51,7 @@ export function EmptyState({ icon = 'leaf-outline', title, description, actionLa
       {actionLabel && onAction ? (
         <Button label={actionLabel} onPress={onAction} variant="secondary" fullWidth={false} compact />
       ) : null}
+      {children}
     </View>
   );
 }

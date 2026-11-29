@@ -1,11 +1,10 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import type { AppError } from '@/domain';
 import { useSession } from '@/features/auth/SessionProvider';
 import { OrganizationSummaryCard } from '@/features/profile/OrganizationProfiles';
-import { openAppSettings, requestCurrentLocation, resolveRegistrationCity } from '@/infrastructure/device/location';
+import { useCaptureHomeCity } from '@/features/profile/useCaptureHomeCity';
+import { openAppSettings } from '@/infrastructure/device/location';
 import { useServices } from '@/infrastructure/services/ServicesProvider';
 import {
   AppText,
@@ -24,51 +23,15 @@ import { spacing } from '@/shared/theme';
 export function OrganizationsScreen() {
   const router = useRouter();
   const services = useServices();
-  const { session, replaceUser } = useSession();
+  const { session } = useSession();
   const user = session?.user;
   const cityId = user?.city?.id ?? null;
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<AppError | null>(null);
+  const { busy, error, captureCity, permissionDenied } = useCaptureHomeCity();
 
   const organizations = useAsyncResource(
     () => (cityId ? services.organizations.listByCity(cityId) : Promise.resolve({ ok: true as const, value: [] })),
     [services, cityId],
   );
-
-  const captureCity = async () => {
-    if (!user || busy) return;
-    setBusy(true);
-    setError(null);
-    const location = await requestCurrentLocation();
-    if (!location.ok) {
-      setError(location.error);
-      setBusy(false);
-      return;
-    }
-    if (!location.value.coordinates) {
-      setError({ code: 'validation', message: 'Não foi possível ler a posição deste aparelho.' });
-      setBusy(false);
-      return;
-    }
-    const city = await resolveRegistrationCity(location.value.coordinates);
-    if (!city.ok) {
-      setError(city.error);
-      setBusy(false);
-      return;
-    }
-    const saved = await services.profiles.updateCity(user.id, {
-      id: city.value.id,
-      name: city.value.name,
-      stateCode: city.value.stateCode,
-    });
-    if (!saved.ok) {
-      setError(saved.error);
-      setBusy(false);
-      return;
-    }
-    replaceUser(saved.value);
-    setBusy(false);
-  };
 
   const place = user?.city ? `${user.city.name} — ${user.city.stateCode}` : null;
 
@@ -96,7 +59,7 @@ export function OrganizationsScreen() {
                 loadingLabel="Identificando a cidade…"
                 onPress={captureCity}
               />
-              {error?.code === 'permission_denied' ? (
+              {permissionDenied ? (
                 <Button label="Abrir configurações" variant="secondary" onPress={() => void openAppSettings()} />
               ) : null}
             </View>
@@ -121,7 +84,7 @@ export function OrganizationsScreen() {
               loading={busy}
               onPress={captureCity}
             />
-            {error?.code === 'permission_denied' ? (
+            {permissionDenied ? (
               <Button label="Abrir configurações" variant="secondary" onPress={() => void openAppSettings()} />
             ) : null}
           </>
@@ -134,7 +97,7 @@ export function OrganizationsScreen() {
               actionLabel="Atualizar minha cidade"
               onAction={() => void captureCity()}
             />
-            {error?.code === 'permission_denied' ? (
+            {permissionDenied ? (
               <Button label="Abrir configurações" variant="secondary" onPress={() => void openAppSettings()} />
             ) : null}
           </>

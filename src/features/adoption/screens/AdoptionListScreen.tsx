@@ -5,9 +5,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { listAdoptions, type AdoptionProfile, type Species } from '@/domain';
 import { useSession } from '@/features/auth/SessionProvider';
+import { useCaptureHomeCity } from '@/features/profile/useCaptureHomeCity';
+import { openAppSettings } from '@/infrastructure/device/location';
 import { useServices } from '@/infrastructure/services/ServicesProvider';
 import {
   AppText,
+  Button,
   ChipGroup,
   EmptyState,
   ErrorState,
@@ -40,6 +43,7 @@ export function AdoptionListScreen() {
   const scrollBottomPadding = useScrollBottomPadding();
   const { width: windowWidth } = useWindowDimensions();
   const [filter, setFilter] = useState<Filter>('all');
+  const { busy, error, captureCity, permissionDenied } = useCaptureHomeCity();
 
   const city = session?.user.city ?? null;
   const cityId = city?.id ?? (services.demo ? 'estancia-se' : null);
@@ -95,10 +99,26 @@ export function AdoptionListScreen() {
         <EmptyState
           icon="location-outline"
           title="Defina sua cidade"
-          description="A adoção mostra os animais das organizações da sua cidade. Escolha a cidade no seu perfil."
-          actionLabel="Abrir perfil"
-          onAction={() => router.navigate('/profile')}
-        />
+          description="A adoção mostra os animais das organizações da sua cidade. O app usa sua localização uma vez e salva o município."
+        >
+          <View style={styles.cityActions}>
+            {error ? <FeedbackBanner tone="error" message={error.message} /> : null}
+            <Button
+              label="Usar minha localização"
+              icon="location-outline"
+              loading={busy}
+              loadingLabel="Identificando a cidade…"
+              onPress={() => void captureCity()}
+            />
+            {permissionDenied ? (
+              <Button
+                label="Abrir configurações"
+                variant="secondary"
+                onPress={() => void openAppSettings()}
+              />
+            ) : null}
+          </View>
+        </EmptyState>
       );
     }
     if (list.status === 'loading' && !list.data) return <LoadingState message="Carregando animais para adoção…" />;
@@ -171,4 +191,5 @@ const styles = StyleSheet.create({
   header: { gap: spacing.sm, paddingBottom: spacing.xs },
   title: { paddingTop: spacing.md },
   row: { gap: COLUMN_GAP },
+  cityActions: { alignSelf: 'stretch', gap: spacing.sm, width: '100%' },
 });

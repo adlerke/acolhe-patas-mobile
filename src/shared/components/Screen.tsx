@@ -1,15 +1,6 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import {
-  Keyboard,
-  KeyboardAvoidingView,
-  Platform,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  View,
-  type StyleProp,
-  type ViewStyle,
-} from 'react-native';
+import type { ReactNode } from 'react';
+import { RefreshControl, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useFooterBottomPadding, useScrollBottomPadding } from '@/shared/hooks/useScrollBottomPadding';
@@ -24,6 +15,7 @@ export interface ScreenProps {
   /** Aplica o inset superior; desligue quando a tela já tem cabeçalho nativo. */
   readonly topInset?: boolean;
   readonly bottomInset?: boolean;
+  /** Encolhe a tela junto com o teclado, sem acrescentar espaço dentro da rolagem. */
   readonly keyboardAware?: boolean;
   readonly refreshing?: boolean;
   readonly onRefresh?: () => void;
@@ -47,55 +39,33 @@ export function Screen({
   const insets = useSafeAreaInsets();
   const scrollBottomPadding = useScrollBottomPadding();
   const footerBottomPadding = useFooterBottomPadding();
-  const scrollRef = useRef<ScrollView>(null);
-  const [keyboardInset, setKeyboardInset] = useState(0);
-  useEffect(() => {
-    if (!keyboardAware) return;
 
-    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
-    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+  const footerPadding = bottomInset ? footerBottomPadding : spacing.sm;
 
-    const show = Keyboard.addListener(showEvent, (event) => {
-      setKeyboardInset(event.endCoordinates.height);
-    });
-    const hide = Keyboard.addListener(hideEvent, () => {
-      setKeyboardInset(0);
-    });
+  const scrollProps = {
+    style: styles.flex,
+    contentContainerStyle: [
+      styles.content,
+      { paddingBottom: bottomInset && !footer ? scrollBottomPadding : spacing.xxl },
+      contentStyle,
+    ],
+    keyboardShouldPersistTaps: 'handled' as const,
+    // Arrastar não fecha o teclado: fechar no meio do gesto muda a altura da tela e ela pisca.
+    keyboardDismissMode: 'none' as const,
+    showsVerticalScrollIndicator: false,
+    refreshControl: onRefresh ? (
+      <RefreshControl
+        refreshing={refreshing ?? false}
+        onRefresh={onRefresh}
+        tintColor={colors.primary}
+        colors={[colors.primary]}
+      />
+    ) : undefined,
+  };
 
-    return () => {
-      show.remove();
-      hide.remove();
-    };
-  }, [keyboardAware]);
+  const inner = <View style={styles.inner}>{children}</View>;
 
-  const scrollBottomInset =
-    (bottomInset && !footer ? scrollBottomPadding : spacing.xxl) +
-    (keyboardAware && footer ? spacing.xxxl : 0) +
-    keyboardInset;
-
-  const content = scroll ? (
-    <ScrollView
-      ref={scrollRef}
-      style={styles.flex}
-      contentContainerStyle={[styles.content, { paddingBottom: scrollBottomInset }, contentStyle]}
-      keyboardShouldPersistTaps="handled"
-      keyboardDismissMode="on-drag"
-      automaticallyAdjustKeyboardInsets={keyboardAware}
-      showsVerticalScrollIndicator={false}
-      refreshControl={
-        onRefresh ? (
-          <RefreshControl
-            refreshing={refreshing ?? false}
-            onRefresh={onRefresh}
-            tintColor={colors.primary}
-            colors={[colors.primary]}
-          />
-        ) : undefined
-      }
-    >
-      <View style={styles.inner}>{children}</View>
-    </ScrollView>
-  ) : (
+  const content = !scroll ? (
     <View
       style={[
         styles.flex,
@@ -106,35 +76,31 @@ export function Screen({
     >
       <View style={[styles.inner, styles.flex]}>{children}</View>
     </View>
+  ) : (
+    <ScrollView {...scrollProps}>{inner}</ScrollView>
   );
 
-  const scrollableBody = (
+  const body = (
     <>
       {content}
       {footer ? (
-        <View style={[styles.footer, { paddingBottom: bottomInset ? footerBottomPadding : spacing.sm }]}>
+        <View style={[styles.footer, { paddingBottom: footerPadding }]}>
           <View style={styles.inner}>{footer}</View>
         </View>
       ) : null}
     </>
   );
 
-  const body = keyboardAware ? (
-    <KeyboardAvoidingView
-      style={styles.flex}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      keyboardVerticalOffset={Platform.OS === 'ios' ? spacing.sm : 0}
-    >
-      {scrollableBody}
-    </KeyboardAvoidingView>
-  ) : (
-    scrollableBody
-  );
-
   return (
     <View testID={testID} style={[styles.root, { paddingTop: topInset ? insets.top : 0 }]}>
       {header ? <View style={styles.headerSlot}>{header}</View> : null}
-      {body}
+      {keyboardAware ? (
+        <KeyboardAvoidingView behavior="padding" automaticOffset style={styles.flex}>
+          {body}
+        </KeyboardAvoidingView>
+      ) : (
+        body
+      )}
     </View>
   );
 }

@@ -9,6 +9,7 @@ import { DefaultTheme, Stack, ThemeProvider, type Theme } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { SessionProvider, useSession } from '@/features/auth/SessionProvider';
@@ -42,13 +43,15 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-      <ThemeProvider value={navigationTheme}>
-        <ServicesProvider services={appServices}>
-          <SessionProvider>
-            <RootNavigator fontsReady={fontsLoaded || fontError !== null} />
-          </SessionProvider>
-        </ServicesProvider>
-      </ThemeProvider>
+      <KeyboardProvider>
+        <ThemeProvider value={navigationTheme}>
+          <ServicesProvider services={appServices}>
+            <SessionProvider>
+              <RootNavigator fontsReady={fontsLoaded || fontError !== null} />
+            </SessionProvider>
+          </ServicesProvider>
+        </ThemeProvider>
+      </KeyboardProvider>
     </SafeAreaProvider>
   );
 }

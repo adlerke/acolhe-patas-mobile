@@ -66,7 +66,11 @@ export function ReportAbuseScreen() {
         <FeedbackBanner
           tone="success"
           title="Informações recebidas"
-          message="Obrigado por relatar. Este registro fica armazenado localmente na demonstração. Em situação de risco, utilize os canais oficiais abaixo."
+          message={
+            services.demo
+              ? "Obrigado por relatar. Este registro fica armazenado localmente na demonstração. Em situação de risco, utilize os canais oficiais abaixo."
+              : "Obrigado por relatar. As organizações da sua cidade recebem este registro. Em situação de risco, utilize os canais oficiais abaixo."
+          }
         />
         <AnimalViolenceHelplineBanner />
       </Screen>
